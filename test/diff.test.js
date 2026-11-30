@@ -63,22 +63,30 @@ test('removed and new lines with the same number have different keys', () => {
   assert.equal(commentKey(ADDED), PATH + ':new:10');
 });
 
-test('pullRequestPage tells the full diff from commit ranges and other tabs', () => {
-  const view = path => pullRequestPage('https://github.com' + path)?.view;
-  assert.equal(view('/Octo/Repo/pull/12/changes'), 'full');
-  assert.equal(view('/octo/repo/pull/12/changes#diff-abc'), 'full');
-  assert.equal(view('/octo/repo/pull/12/files'), 'full');
-  assert.equal(view('/octo/repo/pull/12/changes/1e27d79'), 'range');
-  assert.equal(view('/octo/repo/pull/12/changes/1e27d799..e1aba6f'), 'range');
-  assert.equal(view('/octo/repo/pull/12/commits/1e27d79'), 'range');
-  assert.equal(view('/octo/repo/pull/12'), null);
-  assert.equal(view('/octo/repo/pull/12/commits'), null);
+test('the same line on the full diff and on a commit range has different keys', () => {
+  assert.equal(commentKey({...ADDED, range: null}), PATH + ':new:10');
+  assert.equal(commentKey({...ADDED, range: '1e27d79'}), '1e27d79 ' + PATH + ':new:10');
+});
+
+test('pullRequestPage tells diff views and their commit range from other tabs', () => {
+  const page = path => {
+    const result = pullRequestPage('https://github.com' + path);
+    return result && {onDiff: result.onDiff, range: result.range};
+  };
+  assert.deepEqual(page('/Octo/Repo/pull/12/changes'), {onDiff: true, range: null});
+  assert.deepEqual(page('/octo/repo/pull/12/changes#diff-abc'), {onDiff: true, range: null});
+  assert.deepEqual(page('/octo/repo/pull/12/files/'), {onDiff: true, range: null});
+  assert.deepEqual(page('/octo/repo/pull/12/changes/1e27d79'), {onDiff: true, range: '1e27d79'});
+  assert.deepEqual(page('/octo/repo/pull/12/changes/1e27d799..e1aba6f'), {onDiff: true, range: '1e27d799..e1aba6f'});
+  assert.deepEqual(page('/octo/repo/pull/12/commits/1e27d79'), {onDiff: true, range: '1e27d79'});
+  assert.deepEqual(page('/octo/repo/pull/12'), {onDiff: false, range: null});
+  assert.deepEqual(page('/octo/repo/pull/12/commits'), {onDiff: false, range: null});
   assert.equal(pullRequestPage('https://github.com/octo/repo/issues/12'), null);
 });
 
 test('pullRequestPage gives one key per pull request and its own address', () => {
   assert.deepEqual(pullRequestPage('https://github.com/Octo/Repo/pull/12/changes/1e27d79?diff=split'),
-    {key: 'octo/repo#12', number: 12, url: 'https://github.com/Octo/Repo/pull/12', view: 'range'});
+    {key: 'octo/repo#12', number: 12, url: 'https://github.com/Octo/Repo/pull/12', onDiff: true, range: '1e27d79'});
 });
 
 test('filePaths lists the files on the page without the invisible marks around them', () => {

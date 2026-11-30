@@ -17,6 +17,16 @@ test('the export matches the pr-walkthrough format, with the note first and comm
   assert.equal(text, golden('export.md'));
 });
 
+test('comments written on a commit or commit range name it and come after the full diff', () => {
+  const ranged = {
+    ...comments,
+    'e1aba6f src/A.kt:new:5': {path: 'src/A.kt', line: 5, removed: false, range: 'e1aba6f', code: 'fun a()', text: 'In one commit.'},
+    '1e27d79..e1aba6f src/B.kt:old:2': {path: 'src/B.kt', line: 2, removed: true, range: '1e27d79..e1aba6f', code: 'import b', text: 'In a range.'},
+  };
+  const text = exportText(pullRequest, {note: '', comments: ranged}, ['src/A.kt', 'src/B.kt']);
+  assert.equal(text, golden('export-ranges.md'));
+});
+
 test('without a note or a title the export leaves both out', () => {
   const text = exportText({...pullRequest, title: ''}, {note: '', comments: {'src/B.kt:new:3': comments['src/B.kt:new:3']}}, ['src/B.kt']);
   assert.equal(text, golden('export-minimal.md'));

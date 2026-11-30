@@ -9,9 +9,10 @@ const LINE_ANCHOR = /^diff-[0-9a-f]+([LR])(\d+)$/;
 const FILE = '[role="region"][id^="diff-"]';
 const CODE_CELL = 'td[data-diff-cell="text"][data-line-anchor]';
 
-// Returns {key, number, url, view} for a pull request page, where url is the pull
-// request's own address and view is "full" on the full diff, "range" on a commit or
-// commit-range diff, and null on other pull request tabs.
+// Returns {key, number, url, onDiff, range} for a pull request page, where url is the
+// pull request's own address, onDiff tells whether the page shows a diff, and range is
+// the commit ("abc1234") or commit range ("abc1234..def5678") it shows, or null for the
+// full diff.
 export function pullRequestPage(url) {
   const match = PULL_PATH.exec(new URL(url).pathname);
   if (!match) return null;
@@ -21,10 +22,9 @@ export function pullRequestPage(url) {
     number: Number(number),
     url: `https://github.com/${owner}/${repo}/pull/${number}`,
   };
-  const hasRest = Boolean(rest && rest !== '/');
-  if ((tab === 'files' || tab === 'changes') && !hasRest) return {...pullRequest, view: 'full'};
-  if (tab && hasRest) return {...pullRequest, view: 'range'};
-  return {...pullRequest, view: null};
+  const range = rest?.replace(/^\/|\/$/g, '') || null;
+  const onDiff = tab === 'files' || tab === 'changes' || (tab === 'commits' && Boolean(range));
+  return {...pullRequest, onDiff, range: onDiff ? range : null};
 }
 
 export function pullRequestTitle(document) {
@@ -65,8 +65,10 @@ export function anchorAt(element) {
   };
 }
 
+// A comment belongs to the view it was written on: line numbers on a commit-range
+// view count lines of that commit's version of the file.
 export function commentKey(anchor) {
-  return anchor.path + (anchor.removed ? ':old:' : ':new:') + anchor.line;
+  return (anchor.range ? anchor.range + ' ' : '') + anchor.path + (anchor.removed ? ':old:' : ':new:') + anchor.line;
 }
 
 // Returns the table row that shows the anchor's line, or null when it is not on

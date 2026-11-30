@@ -22,6 +22,7 @@ function commentRow(pullRequestKey, anchor, savedText) {
   const cell = el('td', {colSpan: 4});
   const row = el('tr', {className: 'gpr-comment'}, cell);
   row.dataset.key = key;
+  row.dataset.range = anchor.range ?? '';
   let saved = savedText;
 
   const store = async text => {
@@ -73,13 +74,7 @@ function insertBelow(lineRow, commentRow) {
   lineRow.after(commentRow);
 }
 
-function showRangeNotice(show) {
-  const notice = document.querySelector('.gpr-notice');
-  if (show && !notice) document.body.append(el('div', {className: 'gpr-notice', textContent: 'Private comments are off for commit ranges'}));
-  if (!show) notice?.remove();
-}
-
-// The panel of the pull request on screen, shown only on its full diff.
+// The panel of the pull request on screen, shown on all its diff views.
 let panel = null;
 
 function showCount(review) {
@@ -87,7 +82,7 @@ function showCount(review) {
 }
 
 async function syncPanel(page) {
-  const wanted = page?.view === 'full' ? page.key : null;
+  const wanted = page?.onDiff ? page.key : null;
   if (panel && (panel.key !== wanted || !panel.element.isConnected)) {
     panel.element.remove();
     panel = null;
@@ -124,29 +119,33 @@ async function syncPanel(page) {
 // after every change to the page and only adds what is missing.
 async function sync() {
   const page = pullRequestPage(location.href);
-  showRangeNotice(page?.view === 'range');
   syncPanel(page);
-  if (page?.view !== 'full') return;
+  if (!page?.onDiff) return;
   const review = await reviewFor(page.key);
   if (pullRequestPage(location.href)?.key !== page.key) return;
+  // GitHub may keep rows when it swaps between the full diff and a commit range.
+  for (const row of document.querySelectorAll('tr.gpr-comment')) {
+    if ((row.dataset.range || null) !== page.range) row.remove();
+  }
   const shown = shownKeys();
   for (const [key, comment] of Object.entries(review.comments)) {
-    if (shown.has(key)) continue;
+    if (shown.has(key) || (comment.range ?? null) !== page.range) continue;
     const row = rowOf(document, comment);
     if (row) insertBelow(row, commentRow(page.key, comment, comment.text));
   }
 }
 
-// Returns the anchor of an Option+click on a line number of the full diff, after
-// keeping the event from GitHub, which would otherwise select the line or open
-// its own comment form.
+// Returns the anchor of an Option+click on a line number of a diff, with the commit
+// range of the view, after keeping the event from GitHub, which would otherwise
+// select the line or open its own comment form.
 function privateClickAnchor(event) {
   if (!event.altKey) return null;
-  const anchor = pullRequestPage(location.href)?.view === 'full' && anchorAt(event.target);
+  const page = pullRequestPage(location.href);
+  const anchor = page?.onDiff && anchorAt(event.target);
   if (!anchor) return null;
   event.preventDefault();
   event.stopImmediatePropagation();
-  return anchor;
+  return {...anchor, range: page.range};
 }
 
 // Listening on window in the capture phase runs before any listener GitHub puts on

@@ -13,7 +13,7 @@ One free-text note per pull request about the change as a whole, not tied to a l
 _Avoid_: Summary, PR comment
 
 **Anchor**:
-The place a private comment belongs to: file path, side, line number and the code text of that line.
+The place a private comment belongs to: file path, side, line number, the code text of that line, and the commit range it was written on, if any.
 _Avoid_: Position, location
 
 **Side**:
@@ -27,6 +27,10 @@ _Avoid_: Stale, orphaned
 **Full diff**:
 All changes of a pull request against its base, as opposed to the changes of one commit or a commit range.
 _Avoid_: Files changed (that is GitHub's tab name, which also shows commit ranges)
+
+**Commit range**:
+The one commit or the span of commits a diff shows instead of the full diff. Its line numbers count lines of that version of each file.
+_Avoid_: Commit view, partial diff
 
 **Export**:
 The Markdown text of a pull request's overall note and private comments, in the same format as the pr-walkthrough skill's comment export.
