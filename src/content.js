@@ -69,13 +69,26 @@ async function sync() {
   }
 }
 
-document.addEventListener('click', async event => {
-  if (!event.altKey) return;
-  const page = pullRequestPage(location.href);
-  const anchor = page?.view === 'full' && anchorAt(event.target);
-  if (!anchor) return;
+// Returns the anchor of an Option+click on a line number of the full diff, after
+// keeping the event from GitHub, which would otherwise select the line or open
+// its own comment form.
+function privateClickAnchor(event) {
+  if (!event.altKey) return null;
+  const anchor = pullRequestPage(location.href)?.view === 'full' && anchorAt(event.target);
+  if (!anchor) return null;
   event.preventDefault();
   event.stopPropagation();
+  return anchor;
+}
+
+for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) {
+  document.addEventListener(type, privateClickAnchor, true);
+}
+
+document.addEventListener('click', async event => {
+  const anchor = privateClickAnchor(event);
+  if (!anchor) return;
+  const page = pullRequestPage(location.href);
   const key = commentKey(anchor);
   const saved = (await reviewFor(page.key)).comments[key];
   let row = [...document.querySelectorAll('tr.gpr-comment')].find(r => r.dataset.key === key);

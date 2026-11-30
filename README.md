@@ -2,7 +2,7 @@
 
 A Chrome extension for private review notes on GitHub pull requests. The notes stay in your browser and are never posted to GitHub.
 
-It works on the classic "Files changed" view (`/pull/<n>/files`), in unified and split mode. Terms are in [GLOSSARY.md](GLOSSARY.md). For why it uses the classic view, see [docs/adr](docs/adr).
+It works on GitHub's new "Files changed" view (`/pull/<n>/changes`). Terms are in [GLOSSARY.md](GLOSSARY.md). For why it adds to GitHub's page and which markup it relies on, see [docs/adr](docs/adr).
 
 ## Install
 
