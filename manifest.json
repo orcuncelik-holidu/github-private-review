@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub Private Review",
+  "version": "0.1.0",
+  "description": "Private line comments on GitHub pull requests. Nothing is posted to GitHub.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*"],
+      "js": ["src/loader.js"],
+      "css": ["src/content.css"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/*.js"],
+      "matches": ["https://github.com/*"]
+    }
+  ]
+}

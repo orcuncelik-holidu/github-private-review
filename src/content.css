@@ -1,0 +1,36 @@
+tr.gpr-comment td {
+  padding: 8px;
+  background: var(--bgColor-attention-muted, #fff8c5);
+  border-top: 1px solid var(--borderColor-attention-emphasis, #d4a72c);
+  border-bottom: 1px solid var(--borderColor-attention-emphasis, #d4a72c);
+  white-space: normal;
+}
+.gpr-controls { display: flex; gap: 8px; align-items: flex-start; }
+.gpr-controls textarea {
+  flex: 1;
+  font: inherit;
+  padding: 4px 8px;
+  color: var(--fgColor-default, #1f2328);
+  background: var(--bgColor-default, #fff);
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 6px;
+}
+.gpr-label {
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fgColor-attention, #9a6700);
+  border: 1px solid var(--borderColor-attention-emphasis, #d4a72c);
+  border-radius: 2em;
+}
+.gpr-notice {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  padding: 8px 12px;
+  color: var(--fgColor-attention, #9a6700);
+  background: var(--bgColor-attention-muted, #fff8c5);
+  border: 1px solid var(--borderColor-attention-emphasis, #d4a72c);
+  border-radius: 6px;
+}
