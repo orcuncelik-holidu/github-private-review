@@ -40,3 +40,35 @@ tr.gpr-comment td {
   border: 1px solid var(--borderColor-attention-emphasis, #d4a72c);
   border-radius: 6px;
 }
+.gpr-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.gpr-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 360px;
+  padding: 12px;
+  background: var(--bgColor-attention-muted, #fff8c5);
+  border: 1px solid var(--borderColor-attention-emphasis, #d4a72c);
+  border-radius: 6px;
+  box-shadow: var(--shadow-floating-small, 0 1px 3px rgba(0, 0, 0, 0.12));
+}
+.gpr-panel-body[hidden] { display: none; }
+.gpr-panel-body textarea {
+  font: inherit;
+  padding: 4px 8px;
+  resize: vertical;
+  color: var(--fgColor-default, #1f2328);
+  background: var(--bgColor-default, #fff);
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 6px;
+}
+.gpr-panel-actions { display: flex; gap: 8px; }

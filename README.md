@@ -13,6 +13,7 @@ It works on GitHub's new "Files changed" view (`/pull/<n>/changes`). Terms are i
 ## Use
 
 - **Alt+click** (Option+click on a Mac) a line number to write a private comment below that line. Click **Save** or press **Cmd+Enter** to keep it; **Cancel** drops unsaved text. A saved comment has **Edit** and **Remove**.
+- Click **Private review (N)** at the bottom right to open the panel. Write an overall note there (it saves as you type). **Copy comments (N)** copies the note and every saved comment as Markdown, in the pr-walkthrough skill's format, to paste into an AI agent. **Clear** deletes this pull request's comments and note after you confirm.
 - Comments only work on the full diff. When you choose a commit or a commit range, the page says that private comments are off.
 
 ## Test

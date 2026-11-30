@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {anchorAt, commentKey, pullRequestPage, rowOf} from '../src/diff.js';
+import {anchorAt, commentKey, filePaths, pullRequestPage, pullRequestTitle, rowOf} from '../src/diff.js';
 
 const PATH = 'src/main/kotlin/example/Greeting.kt';
 const fixture = view => new JSDOM(readFileSync(new URL(`fixtures/new-${view}.html`, import.meta.url), 'utf8')).window.document;
@@ -64,16 +64,30 @@ test('removed and new lines with the same number have different keys', () => {
 });
 
 test('pullRequestPage tells the full diff from commit ranges and other tabs', () => {
-  const page = path => pullRequestPage('https://github.com' + path);
-  const full = {key: 'octo/repo#12', view: 'full'};
-  const range = {key: 'octo/repo#12', view: 'range'};
-  assert.deepEqual(page('/Octo/Repo/pull/12/changes'), full);
-  assert.deepEqual(page('/octo/repo/pull/12/changes#diff-abc'), full);
-  assert.deepEqual(page('/octo/repo/pull/12/files'), full);
-  assert.deepEqual(page('/octo/repo/pull/12/changes/1e27d79'), range);
-  assert.deepEqual(page('/octo/repo/pull/12/changes/1e27d799..e1aba6f'), range);
-  assert.deepEqual(page('/octo/repo/pull/12/commits/1e27d79'), range);
-  assert.deepEqual(page('/octo/repo/pull/12'), {key: 'octo/repo#12', view: null});
-  assert.deepEqual(page('/octo/repo/pull/12/commits'), {key: 'octo/repo#12', view: null});
-  assert.equal(page('/octo/repo/issues/12'), null);
+  const view = path => pullRequestPage('https://github.com' + path)?.view;
+  assert.equal(view('/Octo/Repo/pull/12/changes'), 'full');
+  assert.equal(view('/octo/repo/pull/12/changes#diff-abc'), 'full');
+  assert.equal(view('/octo/repo/pull/12/files'), 'full');
+  assert.equal(view('/octo/repo/pull/12/changes/1e27d79'), 'range');
+  assert.equal(view('/octo/repo/pull/12/changes/1e27d799..e1aba6f'), 'range');
+  assert.equal(view('/octo/repo/pull/12/commits/1e27d79'), 'range');
+  assert.equal(view('/octo/repo/pull/12'), null);
+  assert.equal(view('/octo/repo/pull/12/commits'), null);
+  assert.equal(pullRequestPage('https://github.com/octo/repo/issues/12'), null);
+});
+
+test('pullRequestPage gives one key per pull request and its own address', () => {
+  assert.deepEqual(pullRequestPage('https://github.com/Octo/Repo/pull/12/changes/1e27d79?diff=split'),
+    {key: 'octo/repo#12', number: 12, url: 'https://github.com/Octo/Repo/pull/12', view: 'range'});
+});
+
+test('filePaths lists the files on the page without the invisible marks around them', () => {
+  assert.deepEqual(filePaths(fixture('unified')), [PATH]);
+});
+
+test('pullRequestTitle reads the page heading', () => {
+  // Cut from the real header; GitHub adds the number for screen readers only.
+  const doc = new JSDOM('<h1 data-component="Heading"><span data-component="Text">Add a greeting endpoint</span><span class="sr-only"> - #<!-- -->12</span></h1>').window.document;
+  assert.equal(pullRequestTitle(doc), 'Add a greeting endpoint');
+  assert.equal(pullRequestTitle(fixture('unified')), '');
 });

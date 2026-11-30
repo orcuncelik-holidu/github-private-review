@@ -1,4 +1,7 @@
-import {anchorAt, commentKey, pullRequestPage, rowOf} from './diff.js';
+import {anchorAt, commentKey, filePaths, pullRequestPage, pullRequestTitle, rowOf} from './diff.js';
+import {el} from './dom.js';
+import {exportText} from './export.js';
+import {mountPanel} from './panel.js';
 import {loadReview, saveReview} from './store.js';
 
 // The review of the pull request on screen. It is loaded once per pull request,
@@ -7,12 +10,6 @@ let current = null;
 function reviewFor(pullRequestKey) {
   if (current?.key !== pullRequestKey) current = {key: pullRequestKey, review: loadReview(pullRequestKey)};
   return current.review;
-}
-
-function el(tag, props, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
 }
 
 // Opens a comment row for editing. Rows are created with an editor, so every row has one.
@@ -33,6 +30,7 @@ function commentRow(pullRequestKey, anchor, savedText) {
     else delete review.comments[key];
     await saveReview(pullRequestKey, review);
     saved = text;
+    showCount(review);
   };
   const button = (label, onclick, primary = false) =>
     el('button', {type: 'button', className: primary ? 'btn btn-sm btn-primary' : 'btn btn-sm', textContent: label, onclick});
@@ -81,12 +79,53 @@ function showRangeNotice(show) {
   if (!show) notice?.remove();
 }
 
+// The panel of the pull request on screen, shown only on its full diff.
+let panel = null;
+
+function showCount(review) {
+  panel?.setCount(Object.keys(review.comments).length);
+}
+
+async function syncPanel(page) {
+  const wanted = page?.view === 'full' ? page.key : null;
+  if (panel && (panel.key !== wanted || !panel.element.isConnected)) {
+    panel.element.remove();
+    panel = null;
+  }
+  if (!wanted || panel) return;
+  const review = await reviewFor(page.key);
+  // Another sync may have shown the panel, or the page changed, while this one waited.
+  if (panel || pullRequestPage(location.href)?.key !== page.key) return;
+  panel = mountPanel({
+    note: review.note,
+    async onNote(note) {
+      review.note = note;
+      await saveReview(page.key, review);
+    },
+    async onCopy() {
+      const pullRequest = {number: page.number, url: page.url, title: pullRequestTitle(document)};
+      await navigator.clipboard.writeText(exportText(pullRequest, review, filePaths(document)));
+      return Object.keys(review.comments).length;
+    },
+    async onClear() {
+      review.note = '';
+      review.comments = {};
+      await saveReview(page.key, review);
+      for (const row of document.querySelectorAll('tr.gpr-comment')) row.remove();
+      showCount(review);
+    },
+  });
+  panel.key = page.key;
+  showCount(review);
+}
+
 // Shows every saved comment whose line is on the page. GitHub adds rows late
 // (large files, expanded context) and swaps pages without a reload, so this runs
 // after every change to the page and only adds what is missing.
 async function sync() {
   const page = pullRequestPage(location.href);
   showRangeNotice(page?.view === 'range');
+  syncPanel(page);
   if (page?.view !== 'full') return;
   const review = await reviewFor(page.key);
   if (pullRequestPage(location.href)?.key !== page.key) return;

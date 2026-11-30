@@ -9,17 +9,31 @@ const LINE_ANCHOR = /^diff-[0-9a-f]+([LR])(\d+)$/;
 const FILE = '[role="region"][id^="diff-"]';
 const CODE_CELL = 'td[data-diff-cell="text"][data-line-anchor]';
 
-// Returns {key, view} for a pull request page: view is "full" on the full diff,
-// "range" on a commit or commit-range diff, and null on other pull request tabs.
+// Returns {key, number, url, view} for a pull request page, where url is the pull
+// request's own address and view is "full" on the full diff, "range" on a commit or
+// commit-range diff, and null on other pull request tabs.
 export function pullRequestPage(url) {
   const match = PULL_PATH.exec(new URL(url).pathname);
   if (!match) return null;
   const [, owner, repo, number, tab, rest] = match;
-  const key = `${owner.toLowerCase()}/${repo.toLowerCase()}#${number}`;
+  const pullRequest = {
+    key: `${owner.toLowerCase()}/${repo.toLowerCase()}#${number}`,
+    number: Number(number),
+    url: `https://github.com/${owner}/${repo}/pull/${number}`,
+  };
   const hasRest = Boolean(rest && rest !== '/');
-  if ((tab === 'files' || tab === 'changes') && !hasRest) return {key, view: 'full'};
-  if (tab && hasRest) return {key, view: 'range'};
-  return {key, view: null};
+  if ((tab === 'files' || tab === 'changes') && !hasRest) return {...pullRequest, view: 'full'};
+  if (tab && hasRest) return {...pullRequest, view: 'range'};
+  return {...pullRequest, view: null};
+}
+
+export function pullRequestTitle(document) {
+  return document.querySelector('h1 [data-component="Text"]')?.textContent.trim() ?? '';
+}
+
+// The paths of the files on the page, in page order.
+export function filePaths(document) {
+  return [...document.querySelectorAll(FILE)].map(pathOf).filter(Boolean);
 }
 
 function pathOf(file) {
