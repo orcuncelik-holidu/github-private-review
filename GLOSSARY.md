@@ -5,7 +5,7 @@ Lets one reviewer write comments on a GitHub pull request that nobody else sees,
 ## Language
 
 **Private comment**:
-A reviewer's note on one line of a pull request's full diff, kept only in the reviewer's browser.
+A reviewer's note on one line of a pull request's full diff or of a commit range, kept only in the reviewer's browser.
 _Avoid_: Draft, pending comment, review comment (these are GitHub's own, visible concepts)
 
 **Overall note**:
