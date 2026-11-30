@@ -24,14 +24,16 @@ export function pullRequestPage(url) {
 
 function pathOf(file) {
   // The header shows the path between invisible left-to-right marks.
-  return file.querySelector('h3 code')?.textContent.replace(/‎/g, '').trim() || null;
+  return file.querySelector('h3 code')?.textContent.replace(/\u200e/g, '').trim() || null;
 }
 
-// Returns the anchor of the line whose line-number cell was clicked, or null when
-// the element is not a line-number cell. A removed line uses its old line number;
-// every other line uses its new one, whichever gutter was clicked.
+// Returns the anchor of the line whose line-number cell (or GitHub's "+" add-comment
+// button, which shows over the gutter on hover) was clicked, or null for any other
+// element. A removed line uses its old line number; every other line uses its new
+// one, whichever gutter was clicked.
 export function anchorAt(element) {
-  const cell = element.closest('td[data-diff-cell="line-number"]');
+  const cell = element.closest('td[data-diff-cell="line-number"]')
+    ?? element.closest('[data-add-comment-button]')?.closest(CODE_CELL);
   const file = cell?.closest(FILE);
   const path = file && pathOf(file);
   if (!path) return null;

@@ -77,15 +77,17 @@ function privateClickAnchor(event) {
   const anchor = pullRequestPage(location.href)?.view === 'full' && anchorAt(event.target);
   if (!anchor) return null;
   event.preventDefault();
-  event.stopPropagation();
+  event.stopImmediatePropagation();
   return anchor;
 }
 
+// Listening on window in the capture phase runs before any listener GitHub puts on
+// document or on its React root.
 for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) {
-  document.addEventListener(type, privateClickAnchor, true);
+  window.addEventListener(type, privateClickAnchor, true);
 }
 
-document.addEventListener('click', async event => {
+window.addEventListener('click', async event => {
   const anchor = privateClickAnchor(event);
   if (!anchor) return;
   const page = pullRequestPage(location.href);

@@ -36,6 +36,14 @@ for (const view of ['unified', 'split']) {
     }
   });
 
+  test(`${view}: GitHub's "+" add-comment button gives the anchor of its line`, () => {
+    const doc = fixture(view);
+    const codeCell = numberCell(doc, 'right', 10).closest('tr').querySelector('td[data-diff-cell="text"][data-diff-side="right"]');
+    const button = codeCell.appendChild(doc.createElement('button'));
+    button.dataset.addCommentButton = 'true';
+    assert.deepEqual(anchorAt(button), ADDED);
+  });
+
   test(`${view}: elements other than line-number cells give no anchor`, () => {
     const doc = fixture(view);
     assert.equal(anchorAt(doc.querySelector('td[data-diff-cell="text"]')), null);
