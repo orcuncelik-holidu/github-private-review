@@ -12,7 +12,7 @@ It works on GitHub's new "Files changed" view (`/pull/<n>/changes`). Terms are i
 
 ## Use
 
-- **Alt+click** (Option+click on a Mac) a line number to write a private comment below that line. It saves as you type. Click **Remove** to delete it.
+- **Alt+click** (Option+click on a Mac) a line number to write a private comment below that line. Click **Save** or press **Cmd+Enter** to keep it; **Cancel** drops unsaved text. A saved comment has **Edit** and **Remove**.
 - Comments only work on the full diff. When you choose a commit or a commit range, the page says that private comments are off.
 
 ## Test

@@ -15,25 +15,54 @@ function el(tag, props, ...children) {
   return node;
 }
 
-function commentRow(pullRequestKey, anchor, text) {
+// Opens a comment row for editing. Rows are created with an editor, so every row has one.
+const editors = new WeakMap();
+
+// A comment row shows a saved comment read-only with Edit and Remove, or a box with
+// Save and Cancel. Text is stored only on Save (or Cmd+Enter).
+function commentRow(pullRequestKey, anchor, savedText) {
   const key = commentKey(anchor);
-  const box = el('textarea', {rows: 2, value: text, placeholder: 'Private comment on line ' + anchor.line});
-  const row = el('tr', {className: 'gpr-comment'});
+  const cell = el('td', {colSpan: 4});
+  const row = el('tr', {className: 'gpr-comment'}, cell);
   row.dataset.key = key;
-  const update = async change => {
+  let saved = savedText;
+
+  const store = async text => {
     const review = await reviewFor(pullRequestKey);
-    change(review.comments);
+    if (text) review.comments[key] = {...anchor, text};
+    else delete review.comments[key];
     await saveReview(pullRequestKey, review);
+    saved = text;
   };
-  box.oninput = () => update(comments => {
-    const value = box.value.trim();
-    if (value) comments[key] = {...anchor, text: value};
-    else delete comments[key];
-  });
-  const remove = el('button', {type: 'button', className: 'btn btn-sm', textContent: 'Remove'});
-  remove.onclick = () => update(comments => delete comments[key]).then(() => row.remove());
-  row.append(el('td', {colSpan: 4}, el('div', {className: 'gpr-controls'},
-    el('span', {className: 'gpr-label', textContent: 'Private'}), box, remove)));
+  const button = (label, onclick, primary = false) =>
+    el('button', {type: 'button', className: primary ? 'btn btn-sm btn-primary' : 'btn btn-sm', textContent: label, onclick});
+  const show = (...children) =>
+    cell.replaceChildren(el('div', {className: 'gpr-controls'}, el('span', {className: 'gpr-label', textContent: 'Private'}), ...children));
+
+  const view = () => show(
+    el('div', {className: 'gpr-text', textContent: saved}),
+    button('Edit', edit),
+    button('Remove', () => store('').then(() => row.remove())));
+
+  function edit() {
+    const box = el('textarea', {rows: 2, value: saved, placeholder: 'Private comment on line ' + anchor.line});
+    const save = () => {
+      const text = box.value.trim();
+      store(text).then(() => text ? view() : row.remove());
+    };
+    box.onkeydown = event => {
+      if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      save();
+    };
+    show(box, button('Save', save, true), button('Cancel', () => saved ? view() : row.remove()));
+    if (row.isConnected) box.focus();
+  }
+
+  editors.set(row, edit);
+  if (saved) view();
+  else edit();
   return row;
 }
 
@@ -93,12 +122,16 @@ window.addEventListener('click', async event => {
   const page = pullRequestPage(location.href);
   const key = commentKey(anchor);
   const saved = (await reviewFor(page.key)).comments[key];
-  let row = [...document.querySelectorAll('tr.gpr-comment')].find(r => r.dataset.key === key);
-  if (!row) {
-    row = commentRow(page.key, saved ?? anchor, saved?.text ?? '');
-    insertBelow(event.target.closest('tr'), row);
+  const row = [...document.querySelectorAll('tr.gpr-comment')].find(r => r.dataset.key === key);
+  if (row) {
+    if (!row.querySelector('textarea')) editors.get(row)();
+    row.querySelector('textarea').focus();
+    return;
   }
-  row.querySelector('textarea').focus();
+  const created = commentRow(page.key, saved ?? anchor, saved?.text ?? '');
+  insertBelow(event.target.closest('tr'), created);
+  if (saved) editors.get(created)();
+  created.querySelector('textarea').focus();
 }, true);
 
 let scheduled = false;
