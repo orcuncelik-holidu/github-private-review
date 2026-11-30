@@ -4,6 +4,31 @@ A Chrome extension for private review notes on GitHub pull requests. The notes s
 
 It works on GitHub's new "Files changed" view (`/pull/<n>/changes`). Terms are in [GLOSSARY.md](GLOSSARY.md). For why it adds to GitHub's page and which markup it relies on, see [docs/adr](docs/adr).
 
+![Option+click a line number to write a private comment](docs/images/writing-a-comment.png)
+
+![Saved comments and the export panel](docs/images/export-panel.png)
+
+**Copy comments** puts this on the clipboard, ready to paste into an AI agent:
+
+````markdown
+Review comments on PR 12: Add notes to bookings
+https://github.com/octo/example/pull/12
+
+Looks good. Two questions before I approve.
+
+### `src/main/kotlin/example/Booking.kt:10`
+```
+    val guestName: String?,
+```
+Why nullable now? Every booking has a guest name.
+
+### `src/main/kotlin/example/Booking.kt:17`
+```
+    val notes: String? = null,
+```
+Is `notes` shown to the host, or only to us?
+````
+
 ## Install
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
