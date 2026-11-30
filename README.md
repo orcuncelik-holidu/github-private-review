@@ -16,6 +16,17 @@ It works on GitHub's new "Files changed" view (`/pull/<n>/changes`). Terms are i
 - Click **Private review (N)** at the bottom right to open the panel. Write an overall note there (it saves as you type). **Copy comments (N)** copies the note and every saved comment as Markdown, in the pr-walkthrough skill's format, to paste into an AI agent. **Clear** deletes this pull request's comments and note after you confirm.
 - Comments also work when you pick a commit or a commit range. Such a comment shows only on that same view, because its line number counts lines of that version, and the export names the commit or range next to it.
 
+## Read comments without pasting
+
+`tools/read-comments.mjs` reads the saved comments straight from Chrome's storage on this Mac (read-only) and prints the same Markdown as **Copy comments**:
+
+```sh
+node tools/read-comments.mjs https://github.com/OWNER/REPO/pull/NUMBER   # one pull request
+node tools/read-comments.mjs                                           # every pull request with comments
+```
+
+It finds the storage through the Chrome profile that has this folder loaded as an unpacked extension, and decodes Chrome's LevelDB files (`tools/leveldb.js`), compacted tables included. The `orcun-private-review` Claude Code skill runs it, so "read my private comments on PR 12" is enough.
+
 ## Test
 
 ```sh
